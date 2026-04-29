@@ -13,7 +13,6 @@ const dbConnection = async() => {
         throw new Error('Error al inicializar DB')
     }
 }
-
 module.exports = { 
     dbConnection
 } 
