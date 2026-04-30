@@ -2,21 +2,21 @@
 const { response } = require('express')
 const bcryp = require('bcryptjs')
 const Usuario = require('../models/Usuario')
-const {generarJWT} = require('../helpers/jwt')
+const { generarJWT } = require('../helpers/jwt')
 
-const crearUsuario = async (req ,res  = response) =>{
+const crearUsuario = async (req, res = response) => {
 
-    const {name, email, password} = req.body;
+    const { name, email, password } = req.body;
 
     try {
 
-        let usuario = await Usuario.findOne({email});
+        let usuario = await Usuario.findOne({ email });
         console.log(usuario);
-        
-        if (usuario){
+
+        if (usuario) {
             return res.status(400).json({
-                ok:false,
-                msg:'Un usuario ya existe con ese correo'
+                ok: false,
+                msg: 'Un usuario ya existe con ese correo'
             });
         }
 
@@ -32,34 +32,34 @@ const crearUsuario = async (req ,res  = response) =>{
         const token = await generarJWT(usuario.id, usuario.name);
 
         res.status(201).json({
-            ok:true,
+            ok: true,
             uid: usuario.id,
             name: usuario.name,
             token
         });
-        
+
     } catch (error) {
         res.status(500).json({
-            ok:false,
+            ok: false,
             msg: 'Porfavor hable con el admin'
         });
     }
 
-   
+
 };
 
 
-const loginUsuario = async (req ,res  = response) =>{
+const loginUsuario = async (req, res = response) => {
 
-    const { email, password} = req.body;
+    const { email, password } = req.body;
 
     try {
-         const usuario = await Usuario.findOne({email});
-        
-        if (!usuario){
+        const usuario = await Usuario.findOne({ email });
+
+        if (!usuario) {
             return res.status(400).json({
-                ok:false,
-                msg:'Datos incorrectos'
+                ok: false,
+                msg: 'Datos incorrectos'
             });
         }
 
@@ -67,7 +67,7 @@ const loginUsuario = async (req ,res  = response) =>{
 
         const validPassword = bcryp.compareSync(password, usuario.password);
 
-        if (!validPassword){
+        if (!validPassword) {
             return res.status(400).json({
                 ok: false,
                 msg: "Password incorrecto"
@@ -79,33 +79,33 @@ const loginUsuario = async (req ,res  = response) =>{
 
 
         res.json({
-            ok:true,
+            ok: true,
             uid: usuario.id,
             name: usuario.name,
             token
         });
 
 
-        
+
     } catch (error) {
         res.status(500).json({
-            ok:false,
+            ok: false,
             msg: 'Porfavor hable con el admin'
         });
     }
 };
 
 
-const revalidarToken = async (req ,res  = response) =>{
+const revalidarToken = async (req, res = response) => {
 
     const uid = req.uid;
     const name = req.name;
 
     // Generar JWT
-    const token = await generarJWT(uid,name);
+    const token = await generarJWT(uid, name);
 
     res.json({
-        ok:true,
+        ok: true,
         uid,
         name,
         token
